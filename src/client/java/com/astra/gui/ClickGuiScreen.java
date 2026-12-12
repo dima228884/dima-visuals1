@@ -1,4 +1,4 @@
-ackage com.astra.gui;
+package com.astra.gui;
 
 import com.astra.AstraClient;
 import com.astra.module.Module;
