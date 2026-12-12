@@ -2,6 +2,7 @@ package com.astra.gui;
 
 import com.astra.AstraClient;
 import com.astra.module.Module;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
@@ -25,16 +26,18 @@ public class ClickGuiScreen extends Screen {
             int px = x + col * (PANEL_W + PAD);
             int c = m.enabled ? 0xFF7C3AED : 0xFF2A2633;
             ctx.fill(px, y, px + PANEL_W, y + ROW_H, c);
-            ctx.drawString(textRenderer, m.name, px + 5, y + 4, 0xFFFFFF, false);
+            ctx.drawText(textRenderer, m.name, px + 5, y + 4, 0xFFFFFF, false);
             y += ROW_H + 2;
         }
 
-        ctx.drawString(textRenderer, "Astra Visuals", 20, 20, 0xFF7C3AED, true);
+        ctx.drawText(textRenderer, "Astra Visuals", 20, 20, 0xFF7C3AED, true);
         super.render(ctx, mouseX, mouseY, delta);
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(Click click, boolean doubled) {
+        double mouseX = click.x();
+        double mouseY = click.y();
         int x = 20, col = 0, y0 = 40, y = y0;
         for (Module m : AstraClient.manager.modules) {
             if (y > 200) { y = y0; col++; }
@@ -45,7 +48,7 @@ public class ClickGuiScreen extends Screen {
             }
             y += ROW_H + 2;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(click, doubled);
     }
 
     @Override
