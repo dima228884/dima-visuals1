@@ -1,0 +1,20 @@
+name: build
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: gradle build remapJar --no-daemon
+      - name: Показать собранные файлы
+        run: ls -la build/libs
+      - uses: actions/upload-artifact@v5
+        with:
+          name: astra-jar
+          path: build/libs/*.jar
