@@ -16,6 +16,9 @@ public class AstraClient implements ClientModInitializer {
     public static ModuleManager manager;
     private static KeyBinding guiKey;
 
+    private static final KeyBinding.Category ASTRA_CATEGORY =
+            KeyBinding.Category.create(Astra.id("main"));
+
     @Override
     public void onInitializeClient() {
         manager = new ModuleManager();
@@ -37,7 +40,7 @@ public class AstraClient implements ClientModInitializer {
 
         guiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.astra.clickgui", InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_RIGHT_SHIFT, "Astra"));
+                GLFW.GLFW_KEY_RIGHT_SHIFT, ASTRA_CATEGORY));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (guiKey.wasPressed()) client.setScreen(new ClickGuiScreen());
