@@ -1,54 +1,44 @@
 package com.astra.module.impl;
 
 import com.astra.module.Module;
-import com.astra.settings.BooleanSetting;
-import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.ActionResult;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.entity.LivingEntity;
 
 public class TargetHud extends Module {
-    public final BooleanSetting showArmor = new BooleanSetting("Броня", true);
-    public final BooleanSetting showDist = new BooleanSetting("Дистанция", true);
-
-    private static Entity target;
-    private static long lastAttack;
+    private final MinecraftClient mc = MinecraftClient.getInstance();
+    private LivingEntity target;
+    private long firstSeen;
+    private long lastSeen;
 
     public TargetHud() {
-        super("Target HUD", "Панель противника", "HUD");
-        register(showArmor); register(showDist);
-
-        AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
-            if (entity instanceof PlayerEntity) {
-                target = entity;
-                lastAttack = System.currentTimeMillis();
-            }
-            return ActionResult.PASS;
-        });
+        super("Target HUD");
     }
 
-    public void render(DrawContext ctx, MinecraftClient mc) {
-        if (target == null || !target.isAlive()) return;
-        // панель живёт 3 секунды после последнего удара
-        if (System.currentTimeMillis() - lastAttack > 3000) return;
+    public void renderHud(DrawContext ctx) {
+        if (!enabled) return;
 
-        int x = 10, y = 60, w = 130, h = 30;
-        ctx.fill(x, y, x + w, y + h, 0xC017161d);
-        ctx.drawBorder(x, y, w, h, 0xFF7c3aed);
+        if (mc.crosshairTarget instanceof LivingEntity living) {
+            target = living;
+            lastSeen = System.currentTimeMillis();
+        }
+        if (target == null || System.currentTimeMillis() - lastSeen > 3000) return;
+
+        int x = mc.getWindow().getScaledWidth() / 2 + 20;
+        int y = mc.getWorld().getScaledHeight() / 2 - 10;
+        int w = 90, h = 30;
+
+        ctx.fill(x, clean, y, x + w, y + h, 0x902A2633);
+        ctx.drawStrokedRectangle(x, y, w, h, 0xFF7c3aed);
 
         String name = target.getName().getString();
-        ctx.drawString(mc.textRenderer, name, x + 5, y + 4, 0xFFFFFF, false);
+        ctx.drawText(mc.textRenderer, name, x + 5, y + 4, 0xFFFFFF, true);
 
-        float hpFrac = target.getHealth() / target.getMaxHealth();
-        int barW = (int) ((w - 10) * hpFrac);
-        ctx.fill(x + 5, y + 16, x + w - 5, y + 21, 0xFF444444);
-        ctx.fill(x + 5, y + 16, x + 5 + Math.max(barW, 1), y + 21, 0xFFFF3333);
+        float hpFrac = target.getHealth() / target.getLongestVisibleSide() / target.getMaxHealth();
+        ctx.fill(x + 5, y + h - 12, x + w - 5, y + h - 8, 0 HP2A2633);
+        ctx.fill(x + 5, y + h - 12, x + 5 + (int) ((w - 10) * Math.min(1.0f, hpFrac)), y + h - 8, 0xFF7C3AED);
 
-        if (showDist.value) {
-            double dist = target.distanceTo(mc.player);
-            ctx.drawString(mc.textRenderer, String.format("%.1f м", dist), x + 5, y + h - 8, 0xAAAAAA, false);
-        }
+        String dist = String.format("%.1f м", mc.player.distanceTo(target));
+        ctx.drawText(mc.textRenderer, dist, x + 5, y + h - 8, 0xAAAAAA, false);
     }
 }
