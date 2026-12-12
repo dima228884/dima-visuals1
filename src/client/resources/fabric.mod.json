@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "astra",
+  "version": "${version}",
+  "name": "Astra Visuals",
+  "description": "Визуальный клиент: ESP, трейсеры, Target HUD, эффекты",
+  "environment": "client",
+  "entrypoints": { "client": ["com.astra.AstraClient"] },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "fabric-api": "*",
+    "minecraft": "~1.21.11",
+    "java": ">=21"
+  }
+}
